@@ -1,0 +1,709 @@
+{% extends "base.html" %}
+
+{% block title %}Panel de IA - HealthyBite{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="hero-section-ai rounded-3 p-5 text-white mb-4">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="display-4 fw-bold mb-3">
+                            <i class="fas fa-robot me-2"></i>Centro de Inteligencia Artificial
+                        </h1>
+                        <p class="lead mb-0">Sistema avanzado de Machine Learning que aprende y se adapta a tus preferencias</p>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="glass-effect p-4 rounded-3">
+                            <i class="fas fa-brain fa-4x text-white mb-3"></i>
+                            <h4 class="fw-bold mb-1">IA Activa</h4>
+                            <small class="opacity-75">Aprendiendo continuamente</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row mb-5">
+        <div class="col-md-3 mb-4">
+            <div class="card metric-card border-0 bg-primary text-white h-100">
+                <div class="card-body text-center p-4">
+                    <div class="metric-icon mb-3">
+                        <i class="fas fa-bullseye fa-2x"></i>
+                    </div>
+                    <h2 class="display-6 fw-bold mb-2">{{ ai_stats.accuracy_rate }}%</h2>
+                    <p class="mb-1 fw-semibold">Precisión del Modelo</p>
+                    <small class="opacity-75">Tasa de acierto en recomendaciones</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card metric-card border-0 bg-success text-white h-100">
+                <div class="card-body text-center p-4">
+                    <div class="metric-icon mb-3">
+                        <i class="fas fa-lightbulb fa-2x"></i>
+                    </div>
+                    <h2 class="display-6 fw-bold mb-2">{{ ai_stats.total_recommendations }}</h2>
+                    <p class="mb-1 fw-semibold">Recomendaciones</p>
+                    <small class="opacity-75">Total generadas para ti</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card metric-card border-0 bg-warning text-dark h-100">
+                <div class="card-body text-center p-4">
+                    <div class="metric-icon mb-3">
+                        <i class="fas fa-database fa-2x"></i>
+                    </div>
+                    <h2 class="display-6 fw-bold mb-2">{{ ai_stats.data_points.interactions }}</h2>
+                    <p class="mb-1 fw-semibold">Interacciones</p>
+                    <small class="opacity-75">Datos para entrenamiento</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card metric-card border-0 bg-info text-white h-100">
+                <div class="card-body text-center p-4">
+                    <div class="metric-icon mb-3">
+                        <i class="fas fa-cogs fa-2x"></i>
+                    </div>
+                    <h2 class="display-6 fw-bold mb-2">{{ ai_stats.models_trained }}</h2>
+                    <p class="mb-1 fw-semibold">Modelos IA</p>
+                    <small class="opacity-75">Algoritmos activos</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="row mb-5">
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Insights de Inteligencia Artificial
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for insight in ai_insights %}
+                        <div class="col-md-6">
+                            <div class="insight-card p-3 rounded border">
+                                <div class="d-flex align-items-start">
+                                    <div class="flex-shrink-0">
+                                        <div class="insight-icon bg-{{ insight.color }} bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" 
+                                             style="width: 50px; height: 50px;">
+                                            <i class="{{ insight.icon }} text-{{ insight.color }} fa-lg"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="fw-bold text-{{ insight.color }} mb-1">{{ insight.title }}</h6>
+                                        <p class="text-muted small mb-0">{{ insight.description }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    
+                    <div class="mt-4 pt-4 border-top">
+                        <h6 class="fw-bold text-success mb-3">
+                            <i class="fas fa-chart-bar me-2"></i>Patrón de Comportamiento Detectado
+                        </h6>
+                        <div class="behavior-chart bg-light rounded p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <small class="text-muted">Preferencia por categorías:</small>
+                                <small class="text-success fw-semibold">Análisis en tiempo real</small>
+                            </div>
+                            <div class="progress mb-3" style="height: 20px;">
+                                <div class="progress-bar bg-success" style="width: 45%">Saludable 45%</div>
+                                <div class="progress-bar bg-primary" style="width: 30%">Proteína 30%</div>
+                                <div class="progress-bar bg-warning" style="width: 25%">Rápido 25%</div>
+                            </div>
+                            <div class="text-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Basado en {{ user.total_orders }} pedidos y {{ ai_stats.data_points.interactions }} interacciones
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>Controles de IA
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-3">
+                        <button class="btn btn-primary btn-lg py-3" id="trainModelBtn">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <i class="fas fa-graduation-cap fa-2x me-3"></i>
+                                <div class="text-start">
+                                    <div class="fw-bold">Entrenar Modelo</div>
+                                    <small class="opacity-75">Optimizar recomendaciones</small>
+                                </div>
+                            </div>
+                        </button>
+                        
+                        <button class="btn btn-warning btn-lg py-3" id="predictPreferencesBtn">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <i class="fas fa-crystal-ball fa-2x me-3"></i>
+                                <div class="text-start">
+                                    <div class="fw-bold">Analizar Preferencias</div>
+                                    <small class="opacity-75">Descubrir patrones</small>
+                                </div>
+                            </div>
+                        </button>
+                        
+                        <a href="/recommendations" class="btn btn-info btn-lg py-3 text-white">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <i class="fas fa-star fa-2x me-3"></i>
+                                <div class="text-start">
+                                    <div class="fw-bold">Ver Recomendaciones</div>
+                                    <small class="opacity-75">Resultados de IA</small>
+                                </div>
+                            </div>
+                        </a>
+                        
+                        <button class="btn btn-outline-dark btn-lg py-3" id="refreshInsights">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <i class="fas fa-sync-alt fa-2x me-3"></i>
+                                <div class="text-start">
+                                    <div class="fw-bold">Actualizar Datos</div>
+                                    <small class="opacity-75">Sincronizar información</small>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-gradient-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Análisis Predictivo
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="predictionsResult" class="text-center py-5">
+                        <div class="ai-placeholder">
+                            <i class="fas fa-robot fa-4x text-muted mb-3"></i>
+                            <h5 class="text-muted mb-3">Análisis de IA Listo</h5>
+                            <p class="text-muted mb-4">
+                                Haz clic en "Analizar Preferencias" para ver insights detallados sobre tus patrones de comportamiento
+                            </p>
+                            <button class="btn btn-success btn-lg" id="analyzeNowBtn">
+                                <i class="fas fa-play me-2"></i>Comenzar Análisis
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold">
+                    <i class="fas fa-magic me-2 text-primary"></i>
+                    Recomendaciones con IA
+                </h3>
+                <a href="/recommendations" class="btn btn-outline-primary">
+                    Ver Todas <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            {% if recommendations %}
+            <div class="row g-4">
+                {% for dish in recommendations %}
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="card dish-card h-100 border-0 shadow-hover" data-dish-id="{{ dish.id }}" style="cursor: pointer;">
+                        <div class="card-img-top position-relative" style="height: 160px; overflow: hidden;">
+                            <img src="{{ image_service.get_dish_image(dish.id, dish.category) }}" 
+                                 alt="{{ dish.name }}" 
+                                 style="width: 100%; height: 100%; object-fit: cover;"
+                                 onerror="this.src='{{ image_service.get_placeholder_url() }}'">
+                            
+                            <div class="position-absolute top-0 start-0 m-2">
+                                <span class="badge bg-primary">
+                                    <i class="fas fa-robot me-1"></i>IA
+                                </span>
+                            </div>
+                            
+                            <div class="position-absolute top-0 end-0 m-2">
+                                <span class="badge bg-warning text-dark">
+                                    {{ "%.0f"|format((dish.popularity_score or 0.8) * 100) }}%
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body">
+                            <h6 class="card-title fw-bold">{{ dish.name }}</h6>
+                            <p class="text-muted small mb-2">{{ dish.category }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="h5 text-success mb-0">${{ "%.2f"|format(dish.price) }}</span>
+                                <button class="btn btn-success btn-sm order-btn"
+                                        data-dish-id="{{ dish.id }}"
+                                        data-dish-name="{{ dish.name }}"
+                                        onclick="event.stopPropagation()">
+                                    Ordenar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-robot fa-3x text-muted mb-3"></i>
+                <p class="text-muted">Realiza más pedidos para mejorar las recomendaciones de IA</p>
+                <a href="/menu" class="btn btn-success">
+                    <i class="fas fa-utensils me-2"></i>Explorar Menú
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="aiResultsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="aiResultsModalLabel">
+                    <i class="fas fa-robot me-2"></i>Resultados de IA
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="aiResultsContent">
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+    document.getElementById('analyzeNowBtn').addEventListener('click', function() {
+        document.getElementById('predictPreferencesBtn').click();
+    });
+
+    
+    document.getElementById('trainModelBtn').addEventListener('click', function() {
+        const btn = this;
+        const originalHTML = btn.innerHTML;
+        
+        
+        btn.innerHTML = `
+            <div class="d-flex align-items-center justify-content-center">
+                <i class="fas fa-spinner fa-spin fa-2x me-3"></i>
+                <div class="text-start">
+                    <div class="fw-bold">Entrenando Modelo...</div>
+                    <small class="opacity-75">Procesando datos de aprendizaje</small>
+                </div>
+            </div>
+        `;
+        btn.disabled = true;
+
+        
+        setTimeout(() => {
+            fetch('/ai-dashboard/api/train-model', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const content = `
+                        <div class="alert alert-success">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-check-circle fa-2x me-3"></i>
+                                <div>
+                                    <h5 class="mb-1">¡Modelo Entrenado Exitosamente!</h5>
+                                    <p class="mb-0">El sistema de IA ha sido optimizado con los últimos datos.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-bullseye fa-2x text-success mb-2"></i>
+                                        <h4 class="text-success">${data.accuracy}</h4>
+                                        <small class="text-muted">Nueva Precisión</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-clock fa-2x text-primary mb-2"></i>
+                                        <h4 class="text-primary">${data.training_time}</h4>
+                                        <small class="text-muted">Tiempo de Entrenamiento</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <h6>Detalles del Entrenamiento:</h6>
+                            <div class="bg-dark text-light p-3 rounded small">
+                                <pre class="mb-0">${JSON.stringify(data.training_data, null, 2)}</pre>
+                            </div>
+                        </div>
+                    `;
+                    
+                    document.getElementById('aiResultsContent').innerHTML = content;
+                    document.getElementById('aiResultsModalLabel').textContent = 'Entrenamiento Completado';
+                    new bootstrap.Modal(document.getElementById('aiResultsModal')).show();
+                    
+                    HealthyBite.showToast('✅ Modelo de IA optimizado exitosamente', 'success');
+                } else {
+                    HealthyBite.showToast('❌ ' + data.message, 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                HealthyBite.showToast('❌ Error en el entrenamiento', 'danger');
+            })
+            .finally(() => {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            });
+        }, 1500);
+    });
+
+    document.getElementById('predictPreferencesBtn').addEventListener('click', function() {
+        const btn = this;
+        const originalHTML = btn.innerHTML;
+        
+        btn.innerHTML = `
+            <div class="d-flex align-items-center justify-content-center">
+                <i class="fas fa-spinner fa-spin fa-2x me-3"></i>
+                <div class="text-start">
+                    <div class="fw-bold">Analizando Datos...</div>
+                    <small class="opacity-75">Procesando patrones de comportamiento</small>
+                </div>
+            </div>
+        `;
+        btn.disabled = true;
+
+        
+        setTimeout(() => {
+            fetch('/ai-dashboard/api/predict-preferences')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const predictions = data.predictions;
+                    const predictionsHtml = `
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <div class="card border-0 bg-primary bg-opacity-10">
+                                    <div class="card-body">
+                                        <h6 class="text-primary mb-3">
+                                            <i class="fas fa-tags me-2"></i>Preferencias de Categoría
+                                        </h6>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            ${predictions.preferred_categories.map(cat => 
+                                                `<span class="badge bg-primary">${cat}</span>`
+                                            ).join('')}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="card border-0 bg-success bg-opacity-10">
+                                    <div class="card-body">
+                                        <h6 class="text-success mb-3">
+                                            <i class="fas fa-dollar-sign me-2"></i>Rango de Precio Preferido
+                                        </h6>
+                                        <div class="text-center">
+                                            <h3 class="text-success">$${predictions.price_range.min} - $${predictions.price_range.max}</h3>
+                                            <small class="text-muted">Preferencia: $${predictions.price_range.preferred}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="card border-0 bg-warning bg-opacity-10">
+                                    <div class="card-body">
+                                        <h6 class="text-warning mb-3">
+                                            <i class="fas fa-clock me-2"></i>Tiempo de Preparación
+                                        </h6>
+                                        <div class="text-center">
+                                            <h3 class="text-warning">${predictions.preparation_time.min}-${predictions.preparation_time.max}min</h3>
+                                            <small class="text-muted">Ideal: ${predictions.preparation_time.preferred}min</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="card border-0 bg-info bg-opacity-10">
+                                    <div class="card-body">
+                                        <h6 class="text-info mb-3">
+                                            <i class="fas fa-apple-alt me-2"></i>Perfil Nutricional
+                                        </h6>
+                                        <div class="small">
+                                            <div class="mb-1">
+                                                <strong>Calorías:</strong> 
+                                                ${predictions.nutrition_preferences.calorie_range.min}-${predictions.nutrition_preferences.calorie_range.max}
+                                            </div>
+                                            <div class="mb-1">
+                                                <strong>Proteína:</strong> 
+                                                <span class="text-capitalize">${predictions.nutrition_preferences.protein_preference}</span>
+                                            </div>
+                                            <div>
+                                                <strong>Carbohidratos:</strong> 
+                                                <span class="text-capitalize">${predictions.nutrition_preferences.carbs_preference}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert alert-info mt-3">
+                            <i class="fas fa-lightbulb me-2"></i>
+                            <strong>Insight:</strong> Estos patrones se basan en el análisis de 
+                            ${ai_stats.data_points.interactions} interacciones y se actualizan continuamente.
+                        </div>
+                    `;
+
+                    document.getElementById('predictionsResult').innerHTML = predictionsHtml;
+                    HealthyBite.showToast('🎯 Análisis de preferencias completado', 'success');
+                } else {
+                    HealthyBite.showToast('❌ ' + data.message, 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                HealthyBite.showToast('❌ Error en el análisis', 'danger');
+            })
+            .finally(() => {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            });
+        }, 2000);
+    });
+
+    
+    document.getElementById('refreshInsights').addEventListener('click', function() {
+        const btn = this;
+        const originalHTML = btn.innerHTML;
+        
+        btn.innerHTML = `
+            <div class="d-flex align-items-center justify-content-center">
+                <i class="fas fa-spinner fa-spin fa-2x me-3"></i>
+                <div class="text-start">
+                    <div class="fw-bold">Actualizando...</div>
+                    <small class="opacity-75">Sincronizando datos en tiempo real</small>
+                </div>
+            </div>
+        `;
+        
+        setTimeout(() => {
+            fetch('/ai-dashboard/api/ai-insights')
+            .then(response => response.json())
+            .then(insights => {
+                HealthyBite.showToast('🔄 Insights actualizados correctamente', 'info');
+                
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                HealthyBite.showToast('❌ Error actualizando insights', 'danger');
+            })
+            .finally(() => {
+                btn.innerHTML = originalHTML;
+            });
+        }, 1000);
+    });
+
+    
+    document.querySelectorAll('.order-btn').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const dishId = this.dataset.dishId;
+            const dishName = this.dataset.dishName;
+            
+            if (confirm(`¿Quieres ordenar "${dishName}"?`)) {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Ordenando...';
+                this.disabled = true;
+                
+                fetch(`/order/${dishId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'instructions='
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        HealthyBite.showToast(data.message, 'success');
+                    
+                    fetch('{{ url_for("recommendations.api_log_recommendation_interaction") }}', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({dish_id: dishId, clicked: true})
+                    });
+                } else {
+                    HealthyBite.showToast('❌ ' + data.message, 'danger');
+                }
+            })
+            .catch(error => {
+                HealthyBite.showToast('❌ Error al realizar el pedido', 'danger');
+                console.error('Error:', error);
+            })
+            .finally(() => {
+                this.innerHTML = originalText;
+                this.disabled = false;
+            });
+            }
+        });
+    });
+});
+</script>
+
+<style>
+.hero-section-ai {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section-ai::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" opacity="0.1"><polygon fill="white" points="0,1000 1000,0 1000,1000"/></svg>');
+    background-size: cover;
+}
+
+.glass-effect {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.metric-card {
+    transition: all 0.3s ease;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.metric-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.metric-icon {
+    transition: transform 0.3s ease;
+}
+
+.metric-card:hover .metric-icon {
+    transform: scale(1.1);
+}
+
+.insight-card {
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.insight-card:hover {
+    border-color: #28a745;
+    transform: translateY(-2px);
+}
+
+.insight-icon {
+    transition: all 0.3s ease;
+}
+
+.insight-card:hover .insight-icon {
+    transform: scale(1.1);
+}
+
+.behavior-chart {
+    border-left: 4px solid #28a745;
+}
+
+.dish-card {
+    transition: all 0.3s ease;
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.shadow-hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.dish-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+.ai-placeholder {
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+}
+
+.ai-placeholder:hover {
+    opacity: 1;
+}
+
+.btn {
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.progress {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.modal-content {
+    border-radius: 20px;
+    overflow: hidden;
+}
+</style>
+{% endblock %}

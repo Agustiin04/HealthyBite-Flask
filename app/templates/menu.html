@@ -1,0 +1,678 @@
+{% extends "base.html" %}
+
+{% block title %}Menú - HealthyBite{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <div class="hero-section rounded-3 p-5 text-white mb-4">
+                <h1 class="display-4 fw-bold mb-3">
+                    <i class="fas fa-utensils me-2"></i>Nuestro Menú Gourmet
+                </h1>
+                <p class="lead mb-0">Descubre platos saludables creados por chefs expertos en nutrición</p>
+            </div>
+            
+            
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="card border-0 bg-success bg-opacity-10">
+                        <div class="card-body text-center py-3">
+                            <i class="fas fa-leaf fa-2x text-success mb-2"></i>
+                            <h4 class="text-success mb-1">{{ dishes|length }}</h4>
+                            <small class="text-muted">Platos Disponibles</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-primary bg-opacity-10">
+                        <div class="card-body text-center py-3">
+                            <i class="fas fa-star fa-2x text-primary mb-2"></i>
+                            <h4 class="text-primary mb-1">{{ categories|length }}</h4>
+                            <small class="text-muted">Categorías</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-warning bg-opacity-10">
+                        <div class="card-body text-center py-3">
+                            <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                            <h4 class="text-warning mb-1">15-25</h4>
+                            <small class="text-muted">Min Prep.</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card border-0 bg-info bg-opacity-10">
+                        <div class="card-body text-center py-3">
+                            <i class="fas fa-bolt fa-2x text-info mb-2"></i>
+                            <h4 class="text-info mb-1">Express</h4>
+                            <small class="text-muted">Entrega Rápida</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="card shadow-lg border-0 mb-4">
+        <div class="card-header bg-gradient-primary text-white py-3">
+            <h5 class="mb-0">
+                <i class="fas fa-sliders-h me-2"></i>Filtros y Búsqueda
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="searchInput" class="form-label fw-semibold">
+                        <i class="fas fa-search me-2 text-success"></i>Buscar platos
+                    </label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="fas fa-utensils text-muted"></i>
+                        </span>
+                        <input type="text" 
+                               class="form-control border-start-0" 
+                               id="searchInput" 
+                               placeholder="¿Qué te apetece hoy? Ej: ensalada, pollo, vegano..."
+                               value="{{ search_query or '' }}">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label for="categoryFilter" class="form-label fw-semibold">
+                        <i class="fas fa-tags me-2 text-success"></i>Categoría
+                    </label>
+                    <select class="form-select" id="categoryFilter">
+                        <option value="">Todas las categorías</option>
+                        {% for category in categories %}
+                        <option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>
+                            {{ category }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="button" id="applyFilters" class="btn btn-success w-100">
+                        <i class="fas fa-filter me-1"></i>Filtrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <h5 class="fw-semibold mb-3">
+                <i class="fas fa-fire me-2 text-warning"></i>Categorías Populares
+            </h5>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('main.menu') }}" 
+                   class="btn btn-sm {% if not selected_category %}btn-success{% else %}btn-outline-success{% endif %} rounded-pill">
+                    <i class="fas fa-th-large me-1"></i>Todos
+                </a>
+                {% for category in categories %}
+                <a href="{{ url_for('main.menu') }}?category={{ category }}" 
+                   class="btn btn-sm {% if selected_category == category %}btn-success{% else %}btn-outline-success{% endif %} rounded-pill">
+                    <i class="fas fa-{{ 
+                        'leaf' if category == 'Vegano' else 
+                        'dumbbell' if category == 'Alto en Proteína' else 
+                        'bolt' if category == 'Rápido' else 
+                        'seedling' if category == 'Saludable' else 
+                        'fire' if category == 'Keto' else 
+                        'utensils' 
+                    }} me-1"></i>{{ category }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {% if selected_category %}
+    <div class="alert alert-success border-0 mb-4">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-filter fa-2x me-3 text-success"></i>
+            <div>
+                <h6 class="mb-1">Filtro activo: <strong>{{ selected_category }}</strong></h6>
+                <p class="mb-0">Mostrando <span class="badge bg-success">{{ dishes|length }}</span> platos de esta categoría</p>
+            </div>
+            <a href="{{ url_for('main.menu') }}" class="btn btn-outline-success ms-auto">
+                <i class="fas fa-times me-1"></i>Limpiar filtro
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    
+    {% if dishes %}
+    <div class="row g-4">
+        {% for dish in dishes %}
+        <div class="col-xl-4 col-lg-6 col-md-6">
+            <div class="card dish-card h-100 border-0 shadow-hover" data-dish-id="{{ dish.id }}" style="cursor: pointer;">
+                
+                
+                <div class="card-img-top position-relative overflow-hidden" style="height: 220px;">
+                    <img src="{{ image_service.get_dish_image(dish.id, dish.category) }}" 
+                         alt="{{ dish.name }}" 
+                         class="w-100 h-100 object-fit-cover transition-transform"
+                         onerror="this.src='{{ image_service.get_placeholder_url() }}'">
+                    
+                   
+                    <div class="position-absolute top-0 start-0 m-3">
+                        <span class="badge bg-success shadow-sm">
+                            <i class="fas fa-{{ 
+                                'leaf' if dish.category == 'Vegano' else 
+                                'dumbbell' if dish.category == 'Alto en Proteína' else 
+                                'bolt' if dish.category == 'Rápido' else 
+                                'seedling' if dish.category == 'Saludable' else 
+                                'fire' if dish.category == 'Keto' else 
+                                'utensils' 
+                            }} me-1"></i>{{ dish.category }}
+                        </span>
+                    </div>
+                    
+                    
+                    <div class="position-absolute top-0 end-0 m-3">
+                        <span class="badge bg-dark bg-opacity-75 text-white shadow-sm">
+                            <i class="fas fa-clock me-1"></i>{{ dish.preparation_time or '15' }}min
+                        </span>
+                    </div>
+                    
+                   
+                    <div class="position-absolute bottom-0 start-0 m-3">
+                        <span class="badge bg-warning text-dark shadow-sm">
+                            <i class="fas fa-star me-1"></i>{{ "%.1f"|format((dish.popularity_score or 0.8) * 5) }}
+                        </span>
+                    </div>
+                    
+                    
+                    <div class="card-overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-dark bg-opacity-0 transition-opacity">
+                        <div class="text-white text-center transform-scale">
+                            <div class="bg-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <i class="fas fa-eye fa-lg"></i>
+                            </div>
+                            <h6 class="fw-bold mb-1">Ver Detalles</h6>
+                            <small class="opacity-75">Ingredientes & Nutrición</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body d-flex flex-column p-4">
+                    
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title text-dark fw-bold mb-0 flex-grow-1">{{ dish.name }}</h5>
+                        <span class="badge bg-light text-success border fs-6">
+                            ${{ "%.2f"|format(dish.price) }}
+                        </span>
+                    </div>
+                    
+                    
+                    <p class="card-text text-muted mb-3 flex-grow-1 small">
+                        {{ dish.description }}
+                    </p>
+                    
+                    <div class="nutrition-info mb-3">
+                        <div class="row g-2 text-center small">
+                            <div class="col-3">
+                                <div class="border rounded p-2 bg-light-hover">
+                                    <div class="fw-bold text-success mb-1">{{ dish.calories or '320' }}</div>
+                                    <div class="text-muted extra-small">CAL</div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="border rounded p-2 bg-light-hover">
+                                    <div class="fw-bold text-primary mb-1">{{ dish.protein or '25' }}g</div>
+                                    <div class="text-muted extra-small">PROT</div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="border rounded p-2 bg-light-hover">
+                                    <div class="fw-bold text-warning mb-1">{{ dish.carbs or '15' }}g</div>
+                                    <div class="text-muted extra-small">CARB</div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="border rounded p-2 bg-light-hover">
+                                    <div class="fw-bold text-danger mb-1">{{ dish.fats or '8' }}g</div>
+                                    <div class="text-muted extra-small">GRASA</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                    <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-utensils text-muted me-2 small"></i>
+                            <small class="text-muted">{{ dish.total_orders or '45' }} pedidos</small>
+                        </div>
+                        {% if current_user.is_authenticated and current_user.is_cliente() %}
+                        <button class="btn btn-success order-btn rounded-pill px-4" 
+                                data-dish-id="{{ dish.id }}"
+                                data-dish-name="{{ dish.name }}"
+                                onclick="event.stopPropagation()">
+                            <i class="fas fa-plus me-1"></i>Ordenar
+                        </button>
+                        {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-success rounded-pill px-4" onclick="event.stopPropagation()">
+                            <i class="fas fa-sign-in-alt me-1"></i>Ingresar
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    
+    <div class="text-center py-5">
+        <div class="card border-0 bg-light py-5">
+            <div class="card-body">
+                <i class="fas fa-utensils fa-4x text-muted mb-3"></i>
+                <h3 class="text-muted mb-3">No se encontraron platos</h3>
+                <p class="text-muted mb-4">Prueba con otros filtros o explora todas nuestras categorías</p>
+                <div class="d-flex gap-3 justify-content-center">
+                    <a href="{{ url_for('main.menu') }}" class="btn btn-success btn-lg">
+                        <i class="fas fa-utensils me-2"></i>Ver todo el menú
+                    </a>
+                    <a href="{{ url_for('recommendations.recommendations_page') }}" class="btn btn-outline-success btn-lg">
+                        <i class="fas fa-robot me-2"></i>Ver recomendaciones
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+
+<div class="modal fade" id="dishModal" tabindex="-1" aria-labelledby="dishModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-gradient-success text-white py-4">
+                <h5 class="modal-title fw-bold" id="dishModalLabel">
+                    <i class="fas fa-info-circle me-2"></i>Detalles del Plato
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0" id="dishModalContent">
+               
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+    const searchInput = document.getElementById('searchInput');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const applyFilters = document.getElementById('applyFilters');
+    
+    function applyMenuFilters() {
+        const search = searchInput.value.trim();
+        const category = categoryFilter.value;
+        
+        let url = '{{ url_for("main.menu") }}?';
+        const params = [];
+        
+        if (search) params.push(`search=${encodeURIComponent(search)}`);
+        if (category) params.push(`category=${encodeURIComponent(category)}`);
+        
+        window.location.href = url + params.join('&');
+    }
+    
+    applyFilters.addEventListener('click', applyMenuFilters);
+    
+    searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            applyMenuFilters();
+        }
+    });
+
+    
+    document.querySelectorAll('.dish-card').forEach(card => {
+        card.addEventListener('click', function() {
+            const dishId = this.dataset.dishId;
+            showDishDetails(dishId);
+        });
+    });
+
+
+    document.querySelectorAll('.order-btn').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const dishId = this.dataset.dishId;
+            const dishName = this.dataset.dishName;
+            
+            if (confirm(`¿Quieres ordenar "${dishName}"?`)) {
+                orderDish(dishId, this);
+            }
+        });
+    });
+
+    
+    function showDishDetails(dishId) {
+        fetch(`/api/dish/${dishId}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Error al cargar detalles');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    const dish = data.dish;
+                    
+                    const dishImageUrl = `/api/dish-image/${dish.id}`;
+                    
+                    let ingredientsHtml = '';
+                    if (dish.ingredients) {
+                        ingredientsHtml = `
+                            <div class="card border-0 bg-light mb-4">
+                                <div class="card-body">
+                                    <h6 class="fw-bold text-success mb-3">
+                                        <i class="fas fa-list-ul me-2"></i>Ingredientes Principales
+                                    </h6>
+                                    <p class="mb-0 text-muted">${dish.ingredients}</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    const modalContent = `
+                        <div class="row g-0">
+                            <!-- Imagen del plato -->
+                            <div class="col-md-6">
+                                <img src="${dishImageUrl}" 
+                                     alt="${dish.name}" 
+                                     class="img-fluid h-100 object-fit-cover rounded-start"
+                                     style="min-height: 400px;"
+                                     onerror="this.src='{{ image_service.get_placeholder_url() }}'">
+                            </div>
+                            
+                            <!-- Información del plato -->
+                            <div class="col-md-6">
+                                <div class="p-4 h-100 d-flex flex-column">
+                                    <!-- Header -->
+                                    <div class="mb-3">
+                                        <span class="badge bg-success mb-2">
+                                            <i class="fas fa-${getCategoryIcon(dish.category)} me-1"></i>${dish.category}
+                                        </span>
+                                        <h4 class="fw-bold text-dark mb-2">${dish.name}</h4>
+                                        <p class="text-muted mb-3">${dish.description}</p>
+                                    </div>
+                                    
+                                    <!-- Estadísticas rápidas -->
+                                    <div class="row g-2 mb-4">
+                                        <div class="col-4 text-center">
+                                            <div class="border rounded p-2 bg-light">
+                                                <div class="fw-bold text-success">${dish.preparation_time || '15'} min</div>
+                                                <small class="text-muted">Preparación</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-4 text-center">
+                                            <div class="border rounded p-2 bg-light">
+                                                <div class="fw-bold text-warning">⭐ ${dish.rating || '4.5'}</div>
+                                                <small class="text-muted">Rating</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-4 text-center">
+                                            <div class="border rounded p-2 bg-light">
+                                                <div class="fw-bold text-primary">${dish.total_orders || '45'}</div>
+                                                <small class="text-muted">Pedidos</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    ${ingredientsHtml}
+                                    
+                                    <!-- Información nutricional detallada -->
+                                    <div class="mb-4">
+                                        <h6 class="fw-bold text-success mb-3">
+                                            <i class="fas fa-chart-pie me-2"></i>Valor Nutricional
+                                        </h6>
+                                        <div class="row g-2 text-center">
+                                            <div class="col-3">
+                                                <div class="border border-success rounded p-2 bg-success bg-opacity-10">
+                                                    <div class="fw-bold text-success fs-5">${dish.calories}</div>
+                                                    <small class="text-muted">Calorías</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-3">
+                                                <div class="border border-primary rounded p-2 bg-primary bg-opacity-10">
+                                                    <div class="fw-bold text-primary fs-5">${dish.protein}g</div>
+                                                    <small class="text-muted">Proteína</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-3">
+                                                <div class="border border-warning rounded p-2 bg-warning bg-opacity-10">
+                                                    <div class="fw-bold text-warning fs-5">${dish.carbs}g</div>
+                                                    <small class="text-muted">Carbos</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-3">
+                                                <div class="border border-danger rounded p-2 bg-danger bg-opacity-10">
+                                                    <div class="fw-bold text-danger fs-5">${dish.fats}g</div>
+                                                    <small class="text-muted">Grasas</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Precio y acción -->
+                                    <div class="mt-auto pt-3 border-top">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <small class="text-muted d-block">Precio</small>
+                                                <h3 class="text-success mb-0">$${dish.price.toFixed(2)}</h3>
+                                            </div>
+                                            {% if current_user.is_authenticated and current_user.is_cliente() %}
+                                            <button class="btn btn-success btn-lg px-4 rounded-pill" onclick="orderDish(${dish.id}, this)">
+                                                <i class="fas fa-plus me-2"></i>Ordenar Ahora
+                                            </button>
+                                            {% else %}
+                                            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-success btn-lg px-4 rounded-pill">
+                                                <i class="fas fa-sign-in-alt me-2"></i>Ingresar para Ordenar
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    document.getElementById('dishModalContent').innerHTML = modalContent;
+                    document.getElementById('dishModalLabel').textContent = dish.name;
+                    
+                    const modal = new bootstrap.Modal(document.getElementById('dishModal'));
+                    modal.show();
+                } else {
+                    HealthyBite.showToast('Error al cargar detalles del plato', 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                HealthyBite.showToast('Error al cargar detalles del plato', 'danger');
+            });
+    }
+
+   
+    function getCategoryIcon(category) {
+        const icons = {
+            'Vegano': 'leaf',
+            'Alto en Proteína': 'dumbbell',
+            'Rápido': 'bolt',
+            'Saludable': 'seedling',
+            'Keto': 'fire',
+            'Bajo en Carbohidratos': 'apple-alt',
+            'Sin Gluten': 'bread-slice'
+        };
+        return icons[category] || 'utensils';
+    }
+
+    
+    function orderDish(dishId, buttonElement = null) {
+        if (buttonElement) {
+            const originalText = buttonElement.innerHTML;
+            buttonElement.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Ordenando...';
+            buttonElement.disabled = true;
+        }
+
+        fetch(`/order/${dishId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'instructions='
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                HealthyBite.showToast(data.message, 'success');
+                const modal = bootstrap.Modal.getInstance(document.getElementById('dishModal'));
+                if (modal) modal.hide();
+            } else {
+                HealthyBite.showToast('Error: ' + data.message, 'danger');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            HealthyBite.showToast('Error al realizar el pedido', 'danger');
+        })
+        .finally(() => {
+            if (buttonElement) {
+                buttonElement.innerHTML = originalText;
+                buttonElement.disabled = false;
+            }
+        });
+    }
+
+    window.orderDish = orderDish;
+});
+</script>
+
+<style>
+.hero-section {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+}
+
+.bg-gradient-success {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+}
+
+.dish-card {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.shadow-hover {
+    box-shadow: 0 4px 25px rgba(0,0,0,0.08);
+}
+
+.dish-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+.card-overlay {
+    background: linear-gradient(135deg, rgba(40, 167, 69, 0.9) 0%, rgba(32, 201, 151, 0.9) 100%);
+    opacity: 0;
+    transition: all 0.4s ease;
+}
+
+.dish-card:hover .card-overlay {
+    opacity: 1;
+}
+
+.transition-transform {
+    transition: transform 0.4s ease;
+}
+
+.dish-card:hover .transition-transform {
+    transform: scale(1.05);
+}
+
+.transition-opacity {
+    transition: opacity 0.4s ease;
+}
+
+.transform-scale {
+    transform: scale(0.9);
+    transition: transform 0.4s ease;
+}
+
+.dish-card:hover .transform-scale {
+    transform: scale(1);
+}
+
+.bg-light-hover {
+    transition: all 0.3s ease;
+}
+
+.bg-light-hover:hover {
+    background: #f8f9fa !important;
+    border-color: #28a745 !important;
+}
+
+.object-fit-cover {
+    object-fit: cover;
+}
+
+.extra-small {
+    font-size: 0.7rem;
+}
+
+.border-success {
+    border-color: #28a745 !important;
+}
+
+.border-primary {
+    border-color: #007bff !important;
+}
+
+.border-warning {
+    border-color: #ffc107 !important;
+}
+
+.border-danger {
+    border-color: #dc3545 !important;
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-success:hover {
+    background: linear-gradient(135deg, #218838 0%, #1ea085 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(40, 167, 69, 0.3);
+}
+
+.rounded-pill {
+    border-radius: 50px !important;
+}
+
+.modal-content {
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.shadow-lg {
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1) !important;
+}
+</style>
+{% endblock %}

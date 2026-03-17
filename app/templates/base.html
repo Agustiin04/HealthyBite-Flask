@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HealthyBite - Tu ecosistema de bienestar alimentario{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    
+    {% block extra_css %}{% endblock %}
+    
+    <style>
+    
+    .ia-nav-link {
+        background: linear-gradient(135deg, rgba(255, 193, 7, 0.15) 0%, rgba(255, 193, 7, 0.05) 100%) !important;
+        border: 1px solid rgba(255, 193, 7, 0.3) !important;
+        color: #ffc107 !important;
+    }
+
+    .ia-nav-link:hover {
+        background: linear-gradient(135deg, rgba(255, 193, 7, 0.25) 0%, rgba(255, 193, 7, 0.15) 100%) !important;
+        border-color: rgba(255, 193, 7, 0.6) !important;
+        transform: translateY(-2px);
+    }
+
+    .ia-nav-link .nav-hover {
+        background: #ffc107 !important;
+    }
+
+    .ia-nav-link i {
+        color: #ffc107 !important;
+    }
+    </style>
+</head>
+
+<body>
+   
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); box-shadow: 0 4px 20px rgba(0,0,0,0.1); backdrop-filter: blur(10px);">
+        <div class="container">
+            
+            <a class="navbar-brand d-flex align-items-center fw-bold" href="/" style="font-size: 1.5rem; letter-spacing: -0.5px;">
+                <div class="logo-container me-2" style="width: 40px; height: 40px; background: rgba(255,255,255,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease;">
+                    <i class="fas fa-apple-alt" style="color: white; font-size: 1.2rem;"></i>
+                </div>
+                <span class="brand-text">HealthyBite</span>
+                <small class="badge bg-light text-success ms-2 small fw-normal" style="font-size: 0.65rem;">v2.0</small>
+            </a>
+            
+            
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item me-2">
+                        <a class="nav-link position-relative" href="/" style="font-weight: 500; padding: 8px 16px; border-radius: 8px; transition: all 0.3s ease;">
+                            <i class="fas fa-home me-2"></i>Inicio
+                            <span class="nav-hover"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item me-2">
+                        <a class="nav-link position-relative" href="/menu" style="font-weight: 500; padding: 8px 16px; border-radius: 8px; transition: all 0.3s ease;">
+                            <i class="fas fa-utensils me-2"></i>Menú
+                            <span class="nav-hover"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item me-2">
+                        <a class="nav-link position-relative" href="/recommendations" style="font-weight: 500; padding: 8px 16px; border-radius: 8px; transition: all 0.3s ease;">
+                            <i class="fas fa-star me-2"></i>Para Ti
+                            <span class="nav-hover"></span>
+                        </a>
+                    </li>
+                    
+                    {% if current_user.is_authenticated %}
+                        {% if current_user.is_cocinero() %}
+                        <li class="nav-item me-2">
+                            <a class="nav-link position-relative" href="/kitchen" style="font-weight: 500; padding: 8px 16px; border-radius: 8px; transition: all 0.3s ease;">
+                                <i class="fas fa-chess-board me-2"></i>Cocina
+                                <span class="nav-hover"></span>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="nav-item me-2">
+                            <a class="nav-link position-relative" href="/orders/my-orders" style="font-weight: 500; padding: 8px 16px; border-radius: 8px; transition: all 0.3s ease;">
+                                <i class="fas fa-shopping-bag me-2"></i>Mis Pedidos
+                                <span class="nav-hover"></span>
+                            </a>
+                        </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+                
+                
+                <ul class="navbar-nav ms-auto">  
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" style="font-weight: 500; padding: 8px 16px; border-radius: 8px; transition: all 0.3s ease;">
+                            <div class="user-avatar me-2" style="width: 36px; height: 36px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-user text-white" style="font-size: 0.9rem;"></i>
+                            </div>
+                            <div class="d-none d-md-block text-start">
+                                <div class="small fw-semibold" style="line-height: 1.2;">{{ current_user.name }}</div>
+                                <div class="extra-small text-light opacity-75" style="font-size: 0.7rem; line-height: 1.2;">
+                                    <i class="fas fa-crown me-1 text-warning"></i>
+                                    {{ current_user.membership_level }}
+                                    {% if current_user.is_cocinero() %}
+                                    <span class="badge bg-warning text-dark ms-1" style="font-size: 0.6rem;">COCINERO</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0" style="border-radius: 12px; margin-top: 8px; min-width: 220px;">
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center py-2" href="/auth/profile">
+                                    <i class="fas fa-id-card me-3 text-primary" style="width: 16px;"></i>
+                                    <span>Mi Perfil</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center py-2" href="/auth/profile#loyalty">
+                                    <i class="fas fa-crown me-3 text-warning" style="width: 16px;"></i>
+                                    <div>
+                                        <span>Puntos</span>
+                                        <span class="badge bg-warning text-dark ms-2">{{ current_user.loyalty_points }}</span>
+                                    </div>
+                                </a>
+                            </li>
+                            
+                            {% if current_user.is_cocinero() %}
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center py-2 text-info"
+                                    href="/auth/switch-role/cliente">
+                                    <i class="fas fa-user me-3" style="width: 16px;"></i>
+                                    <span>Cambiar a Cliente</span>
+                                </a>
+                            </li>
+                            {% else %}
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center py-2 text-info"
+                                    href="/auth/switch-role/cocinero">
+                                    <i class="fas fa-utensils me-3" style="width: 16px;"></i>
+                                    <span>Cambiar a Cocinero</span>
+                                </a>
+                            </li>
+                            {% endif %}
+                            
+                            <li><hr class="dropdown-divider my-2"></li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center py-2 text-danger" href="/auth/logout">
+                                    <i class="fas fa-sign-out-alt me-3" style="width: 16px;"></i>
+                                    <span>Cerrar Sesión</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="btn btn-outline-light btn-sm fw-semibold" href="/auth/login" style="border-radius: 8px; padding: 8px 20px; transition: all 0.3s ease;">
+                            <i class="fas fa-sign-in-alt me-1"></i>Ingresar
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div style="height: 80px;"></div>
+
+    
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show shadow-sm">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-{{ 
+                                'exclamation-triangle' if category == 'error' else 
+                                'check-circle' if category == 'success' else 
+                                'info-circle' 
+                            }} me-2"></i>
+                            <span class="fw-semibold">{{ message }}</span>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <main class="{% block main_class %}{% endblock %}">
+        {% block content %}{% endblock %}
+    </main>
+
+    
+    <footer class="bg-dark text-light mt-5 py-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <h5 class="d-flex align-items-center mb-3">
+                        <i class="fas fa-apple-alt me-2 text-success"></i>HealthyBite
+                    </h5>
+                    <p class="text-light opacity-75">Tu ecosistema integral de bienestar alimentario con recomendaciones inteligentes y seguimiento en tiempo real.</p>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-light opacity-75"><i class="fab fa-facebook fa-lg"></i></a>
+                        <a href="#" class="text-light opacity-75"><i class="fab fa-twitter fa-lg"></i></a>
+                        <a href="#" class="text-light opacity-75"><i class="fab fa-instagram fa-lg"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <h6 class="mb-3">Navegación</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="/" class="text-light opacity-75 text-decoration-none">Inicio</a></li>
+                        <li class="mb-2"><a href="/menu" class="text-light opacity-75 text-decoration-none">Menú</a></li>
+                        <li class="mb-2"><a href="/recommendations" class="text-light opacity-75 text-decoration-none">Para Ti</a></li>
+                        <li class="mb-2"><a href="/ai-dashboard" class="text-light opacity-75 text-decoration-none">Panel IA</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-4">
+                    <h6 class="mb-3">Características</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#" class="text-light opacity-75 text-decoration-none">Sistema de Recomendaciones IA</a></li>
+                        <li class="mb-2"><a href="#" class="text-light opacity-75 text-decoration-none">Programa de Fidelización</a></li>
+                        <li class="mb-2"><a href="#" class="text-light opacity-75 text-decoration-none">Seguimiento en Tiempo Real</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-4">
+                    <h6 class="mb-3">Contacto</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-envelope me-2 text-success"></i>contactomail@healthybite.com</li>
+                        <li class="mb-2"><i class="fas fa-phone me-2 text-success"></i>+54 (343) 123-HEALTH</li>
+                        <li class="mb-2"><i class="fas fa-map-marker-alt me-2 text-success"></i>Entre Rios, AR</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4 bg-light opacity-25">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0 text-light opacity-75">&copy; 2025 HealthyBite. Todos los derechos reservados.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="d-flex gap-3 justify-content-md-end">
+                        <a href="#" class="text-light opacity-75 text-decoration-none small">Términos</a>
+                        <a href="#" class="text-light opacity-75 text-decoration-none small">Privacidad</a>
+                        <a href="#" class="text-light opacity-75 text-decoration-none small">Cookies</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    
+    <script>
+        const HealthyBite = {
+            showToast: function(message, type = 'success', duration = 5000) {
+                const toastContainer = document.getElementById('toast-container') || this.createToastContainer();
+                const toastId = 'toast-' + Date.now();
+                
+                const toastHTML = `
+                    <div id="${toastId}" class="toast align-items-center text-white bg-${type} border-0" role="alert">
+                        <div class="d-flex">
+                            <div class="toast-body">
+                                <i class="fas fa-${this.getToastIcon(type)} me-2"></i>
+                                ${message}
+                            </div>
+                            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                        </div>
+                    </div>
+                `;
+                
+                toastContainer.innerHTML += toastHTML;
+                const toastElement = document.getElementById(toastId);
+                const toast = new bootstrap.Toast(toastElement, { delay: duration });
+                toast.show();
+  
+                toastElement.addEventListener('hidden.bs.toast', function () {
+                    toastElement.remove();
+                });
+            },
+            
+            createToastContainer: function() {
+                const container = document.createElement('div');
+                container.id = 'toast-container';
+                container.className = 'toast-container position-fixed top-0 end-0 p-3';
+                container.style.zIndex = '9999';
+                document.body.appendChild(container);
+                return container;
+            },
+            
+            getToastIcon: function(type) {
+                const icons = {
+                    'success': 'check-circle',
+                    'danger': 'exclamation-triangle',
+                    'warning': 'exclamation-circle',
+                    'info': 'info-circle'
+                };
+                return icons[type] || 'info-circle';
+            },
+
+            formatCurrency: function(amount) {
+                return new Intl.NumberFormat('es-AR', {
+                    style: 'currency',
+                    currency: 'ARS'
+                }).format(amount);
+            },
+
+            formatDate: function(dateString) {
+                return new Date(dateString).toLocaleDateString('es-ES', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            },
+
+            showLoading: function(button) {
+                if (button) {
+                    button.dataset.originalText = button.innerHTML;
+                    button.innerHTML = '<span class="loading-spinner me-2"></span> Procesando...';
+                    button.disabled = true;
+                }
+            },
+
+            hideLoading: function(button) {
+                if (button && button.dataset.originalText) {
+                    button.innerHTML = button.dataset.originalText;
+                    button.disabled = false;
+                }
+            },
+            
+            isValidEmail: function(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(email);
+            },
+            
+            debounce: function(func, wait) {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            }
+        };
+    </script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

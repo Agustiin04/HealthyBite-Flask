@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+
+{% block title %}Mi Perfil - HealthyBite{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="d-flex align-items-center mb-4">
+                <div class="user-avatar-profile me-4" style="width: 80px; height: 80px; background: var(--primary-gradient); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-user text-white" style="font-size: 2rem;"></i>
+                </div>
+                <div>
+                    <h1 class="display-6 fw-bold text-success mb-1">{{ user.name }}</h1>
+                    <p class="text-muted mb-2">{{ user.email }}</p>
+                    <div class="d-flex align-items-center">
+                        <span class="badge membership-{{ user.membership_level.lower() }} fs-6 px-3 py-2">
+                            <i class="fas fa-crown me-2"></i>{{ user.membership_level }}
+                        </span>
+                        <small class="text-muted ms-3">
+                            <i class="fas fa-calendar me-1"></i>
+                            Miembro desde {{ user.created_at.strftime('%d/%m/%Y') }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+       
+        <div class="col-lg-4">
+           
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-user-circle me-2"></i>Información Personal</h5>
+                </div>
+                <div class="card-body">
+                    <form id="profileForm">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Nombre Completo</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ user.name }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" value="{{ user.email }}" disabled>
+                            <small class="text-muted">El email no se puede modificar</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="dietary_restrictions" class="form-label">Restricciones Dietéticas</label>
+                            <textarea class="form-control" id="dietary_restrictions" name="dietary_restrictions" 
+                                      rows="3" placeholder="Ej: Vegano, Sin gluten, Alergia a mariscos...">{{ user.dietary_restrictions or '' }}</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100" id="saveProfileBtn">
+                            <i class="fas fa-save me-2"></i>Guardar Cambios
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            
+            <div class="card shadow-sm loyalty-card border-0">
+                <div class="card-body text-center text-white">
+                    <div class="loyalty-badge mb-3">
+                        <i class="fas fa-crown fa-3x mb-3 text-warning"></i>
+                        <h4 class="mb-1">{{ user.membership_level }}</h4>
+                        <p class="mb-0 opacity-75">Nivel Actual</p>
+                    </div>
+                    
+                    <div class="progress mb-3" style="height: 20px;">
+                        {% set next_level = 'Plata' if user.membership_level == 'Bronce' else 'Oro' if user.membership_level == 'Plata' else 'Máximo' %}
+                        
+                        {# Calcular progreso asegurándonos que no exceda 100% #}
+                        {% if user.membership_level == 'Bronce' %}
+                            {% set progress = (user.loyalty_points / 500 * 100) %}
+                            {% set max_points = 500 %}
+                        {% elif user.membership_level == 'Plata' %}
+                            {% set progress = (user.loyalty_points / 1500 * 100) %}
+                            {% set max_points = 1500 %}
+                        {% else %}
+                            {% set progress = 100 %}
+                            {% set max_points = 3000 %}
+                        {% endif %}
+                        
+                        {# Asegurar que el progreso no sea mayor a 100% #}
+                        {% set progress = progress if progress <= 100 else 100 %}
+                        
+                        <div class="progress-bar bg-warning" role="progressbar" 
+                             style="width: {{ progress }}%;" 
+                             aria-valuenow="{{ user.loyalty_points }}" 
+                             aria-valuemin="0" 
+                             aria-valuemax="{{ max_points }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h3 class="fw-bold text-warning">{{ user.loyalty_points }}</h3>
+                            <small class="opacity-75">Puntos Acumulados</small>
+                        </div>
+                        <div class="col-6">
+                            <h3 class="fw-bold text-warning">{{ user.total_orders }}</h3>
+                            <small class="opacity-75">Pedidos Realizados</small>
+                        </div>
+                    </div>
+                    
+                    {% if user.membership_level != 'Oro' %}
+                    <div class="mt-3 p-3 bg-dark bg-opacity-25 rounded">
+                        <small>
+                            <i class="fas fa-bullseye me-1"></i>
+                            {% if user.membership_level == 'Bronce' %}
+                                Faltan <strong>{{ (500 - user.loyalty_points) if (500 - user.loyalty_points) > 0 else 0 }}</strong> puntos para {{ next_level }}
+                            {% elif user.membership_level == 'Plata' %}
+                                Faltan <strong>{{ (1500 - user.loyalty_points) if (1500 - user.loyalty_points) > 0 else 0 }}</strong> puntos para {{ next_level }}
+                            {% endif %}
+                        </small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="col-lg-8">
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Estadísticas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3">
+                            <div class="border rounded p-3">
+                                <i class="fas fa-shopping-bag fa-2x text-success mb-2"></i>
+                                <h4 class="fw-bold text-success">{{ user.total_orders }}</h4>
+                                <small class="text-muted">Total Pedidos</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="border rounded p-3">
+                                <i class="fas fa-dollar-sign fa-2x text-primary mb-2"></i>
+                                <h4 class="fw-bold text-primary">${{ "%.2f"|format(user.total_spent) }}</h4>
+                                <small class="text-muted">Total Gastado</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="border rounded p-3">
+                                <i class="fas fa-star fa-2x text-warning mb-2"></i>
+                                <h4 class="fw-bold text-warning">{{ user.loyalty_points }}</h4>
+                                <small class="text-muted">Puntos</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="border rounded p-3">
+                                <i class="fas fa-trophy fa-2x text-info mb-2"></i>
+                                <h4 class="fw-bold text-info">{{ user.membership_level }}</h4>
+                                <small class="text-muted">Nivel</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Pedidos Recientes</h5>
+                </div>
+                <div class="card-body">
+                    {% if orders %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Fecha</th>
+                                    <th>Total</th>
+                                    <th>Estado</th>
+                                    <th>Código</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr>
+                                    <td><strong>#{{ order.id }}</strong></td>
+                                    <td>{{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                                    <td>${{ "%.2f"|format(order.total_amount) }}</td>
+                                    <td>
+                                        <span class="badge {{ order.get_status_badge() }}">
+                                            {{ order.get_status_text() }}
+                                        </span>
+                                    </td>
+                                    <td><code>{{ order.tracking_code }}</code></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-shopping-bag fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No hay pedidos recientes</h5>
+                        <p class="text-muted">Realiza tu primer pedido para verlo aquí</p>
+                        <a href="{{ url_for('main.menu') }}" class="btn btn-success">
+                            <i class="fas fa-utensils me-2"></i>Explorar Menú
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-gift me-2"></i>Beneficios {{ user.membership_level }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for benefit in user.get_membership_info().benefits %}
+                        <div class="col-md-6 mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            {{ benefit }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if user.get_membership_info().discount > 0 %}
+                    <div class="mt-3 p-3 bg-success bg-opacity-10 rounded">
+                        <h6 class="text-success mb-1">
+                            <i class="fas fa-tag me-2"></i>Descuento Activo
+                        </h6>
+                        <p class="mb-0">Tienes un <strong>{{ user.get_membership_info().discount }}% de descuento</strong> en todos tus pedidos.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const profileForm = document.getElementById('profileForm');
+    const saveBtn = document.getElementById('saveProfileBtn');
+
+    profileForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = {
+            name: document.getElementById('name').value,
+            dietary_restrictions: document.getElementById('dietary_restrictions').value
+        };
+
+        
+        const originalText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Guardando...';
+        saveBtn.disabled = true;
+
+        
+        fetch('{{ url_for("auth.api_update_profile") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                HealthyBite.showToast('Perfil actualizado correctamente', 'success');
+                
+                document.querySelector('h1.display-6').textContent = formData.name;
+            } else {
+                HealthyBite.showToast('Error: ' + data.message, 'danger');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            HealthyBite.showToast('Error al actualizar el perfil', 'danger');
+        })
+        .finally(() => {
+            saveBtn.innerHTML = originalText;
+            saveBtn.disabled = false;
+        });
+    });
+
+    
+    document.querySelectorAll('.border.rounded.p-3').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.transition = 'all 0.3s ease';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+});
+</script>
+
+<style>
+.user-avatar-profile {
+    background: var(--primary-gradient) !important;
+    border: 4px solid white;
+    box-shadow: var(--shadow-medium);
+}
+
+.loyalty-card {
+    background: linear-gradient(135deg, #343a40 0%, #495057 100%) !important;
+}
+
+.membership-bronce {
+    background: linear-gradient(135deg, #cd7f32 0%, #b08d57 100%) !important;
+    color: white !important;
+}
+
+.membership-plata {
+    background: linear-gradient(135deg, #c0c0c0 0%, #a8a8a8 100%) !important;
+    color: white !important;
+}
+
+.membership-oro {
+    background: linear-gradient(135deg, #ffd700 0%, #daa520 100%) !important;
+    color: white !important;
+}
+
+.border.rounded.p-3 {
+    transition: all 0.3s ease;
+    border: 2px solid #e9ecef !important;
+}
+
+.border.rounded.p-3:hover {
+    border-color: #28a745 !important;
+    box-shadow: var(--shadow-soft);
+}
+
+.table th {
+    background: var(--primary-gradient);
+    color: white;
+}
+
+.progress {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    transition: width 0.6s ease;
+}
+</style>
+{% endblock %}

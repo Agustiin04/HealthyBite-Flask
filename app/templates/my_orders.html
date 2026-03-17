@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+
+{% block title %}Mis Pedidos - HealthyBite{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+   
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-success">
+                <i class="fas fa-shopping-bag me-2"></i>Mis Pedidos
+            </h1>
+            <p class="text-muted">Sigue el estado de tus pedidos y revisa tu historial</p>
+        </div>
+    </div>
+
+   
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center py-4">
+                    <i class="fas fa-list-alt fa-2x mb-3"></i>
+                    <h3 class="mb-1">{{ stats.total_orders }}</h3>
+                    <p class="mb-0 fw-semibold">Total Pedidos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body text-center py-4">
+                    <i class="fas fa-clock fa-2x mb-3"></i>
+                    <h3 class="mb-1">{{ stats.pending_orders }}</h3>
+                    <p class="mb-0 fw-semibold">En Proceso</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center py-4">
+                    <i class="fas fa-check-circle fa-2x mb-3"></i>
+                    <h3 class="mb-1">{{ stats.delivered_orders }}</h3>
+                    <p class="mb-0 fw-semibold">Entregados</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center py-4">
+                    <i class="fas fa-dollar-sign fa-2x mb-3"></i>
+                    <h3 class="mb-1">${{ "%.2f"|format(stats.total_spent) }}</h3>
+                    <p class="mb-0 fw-semibold">Total Gastado</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h6 class="mb-0">Filtrar por estado:</h6>
+                </div>
+                <div class="col-md-6">
+                    <select class="form-select" id="statusFilter">
+                        <option value="">Todos los estados</option>
+                        <option value="pending">Pendientes</option>
+                        <option value="preparing">En preparación</option>
+                        <option value="ready">Listos</option>
+                        <option value="in_delivery">En camino</option>
+                        <option value="delivered">Entregados</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-history me-2"></i>Historial de Pedidos
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if orders %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th>Código</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td><strong>#{{ order.id }}</strong></td>
+                            <td>{{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td class="fw-bold text-success">${{ "%.2f"|format(order.total_amount) }}</td>
+                            <td>
+                                <span class="badge {{ order.get_status_badge() }} fs-6">
+                                    {{ order.get_status_text() }}
+                                </span>
+                            </td>
+                            <td><code>{{ order.tracking_code }}</code></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-primary view-order" 
+                                            data-order-id="{{ order.id }}"
+                                            data-bs-toggle="tooltip" 
+                                            title="Ver detalles">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-outline-info track-order" 
+                                            data-order-id="{{ order.id }}"
+                                            data-bs-toggle="tooltip" 
+                                            title="Seguir pedido">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-shopping-bag fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted mb-3">No hay pedidos realizados</h4>
+                <p class="text-muted mb-4">Realiza tu primer pedido para verlo aquí</p>
+                <a href="{{ url_for('main.menu') }}" class="btn btn-success btn-lg">
+                    <i class="fas fa-utensils me-2"></i>Explorar Menú
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="orderDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Detalles del Pedido <span id="modalOrderId"></span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="orderDetailsContent">
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="trackingModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-map-marker-alt me-2"></i>
+                    Seguimiento de Pedido
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="trackingContent">
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+    document.getElementById('statusFilter').addEventListener('change', function() {
+        const status = this.value;
+        window.location.href = `{{ url_for('orders.my_orders') }}${status ? '?status=' + status : ''}`;
+    });
+
+    
+    document.querySelectorAll('.view-order').forEach(button => {
+        button.addEventListener('click', function() {
+            const orderId = this.dataset.orderId;
+            loadOrderDetails(orderId);
+        });
+    });
+
+    
+    document.querySelectorAll('.track-order').forEach(button => {
+        button.addEventListener('click', function() {
+            const orderId = this.dataset.orderId;
+            loadOrderTracking(orderId);
+        });
+    });
+
+    function loadOrderDetails(orderId) {
+        fetch(`/orders/api/order/${orderId}/details`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('modalOrderId').textContent = `#${data.id}`;
+                
+                let itemsHtml = '';
+                data.items.forEach(item => {
+                    itemsHtml += `
+                        <div class="row border-bottom py-2">
+                            <div class="col-6">${item.dish_name} x${item.quantity}</div>
+                            <div class="col-3 text-end">$${item.unit_price.toFixed(2)}</div>
+                            <div class="col-3 text-end fw-bold">$${item.total_price.toFixed(2)}</div>
+                        </div>
+                    `;
+                });
+
+                document.getElementById('orderDetailsContent').innerHTML = `
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Estado:</strong>
+                            <span class="badge ${data.status_badge} ms-2">${data.status_text}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Código:</strong> <code>${data.tracking_code}</code>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Fecha:</strong> ${data.created_at}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Entrega estimada:</strong> ${data.estimated_delivery}
+                        </div>
+                    </div>
+                    ${data.special_instructions ? `
+                    <div class="alert alert-info">
+                        <strong>Instrucciones especiales:</strong> ${data.special_instructions}
+                    </div>
+                    ` : ''}
+                    <h6>Items del pedido:</h6>
+                    <div class="mb-3">
+                        ${itemsHtml}
+                    </div>
+                    <div class="row border-top pt-3">
+                        <div class="col-12 text-end">
+                            <h5>Total: <span class="text-success">$${data.total_amount.toFixed(2)}</span></h5>
+                        </div>
+                    </div>
+                `;
+
+                new bootstrap.Modal(document.getElementById('orderDetailsModal')).show();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                HealthyBite.showToast('Error al cargar detalles del pedido', 'danger');
+            });
+    }
+
+    function loadOrderTracking(orderId) {
+        fetch(`/orders/api/order/${orderId}/track`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('trackingContent').innerHTML = `
+                    <div class="text-center mb-4">
+                        <div class="progress mb-3" style="height: 25px;">
+                            <div class="progress-bar bg-success" role="progressbar" 
+                                 style="width: ${data.progress_percentage}%">
+                                ${data.progress_percentage}%
+                            </div>
+                        </div>
+                        <h5 class="text-${data.current_status === 'delivered' ? 'success' : 'info'}">
+                            ${data.current_location}
+                        </h5>
+                    </div>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <strong>Estado actual:</strong><br>
+                            <span class="badge bg-${data.current_status === 'delivered' ? 'success' : 'warning'}">
+                                ${data.current_status}
+                            </span>
+                        </div>
+                        <div class="col-6">
+                            <strong>Entrega estimada:</strong><br>
+                            ${data.estimated_delivery || 'Próximamente'}
+                        </div>
+                    </div>
+                `;
+
+                new bootstrap.Modal(document.getElementById('trackingModal')).show();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                HealthyBite.showToast('Error al cargar información de seguimiento', 'danger');
+            });
+    }
+
+   
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+
+<style>
+.progress {
+    border-radius: 12px;
+}
+
+.view-order, .track-order {
+    transition: all 0.3s ease;
+}
+
+.view-order:hover, .track-order:hover {
+    transform: scale(1.1);
+}
+
+.table th {
+    background: var(--primary-gradient);
+    color: white;
+    border: none;
+}
+
+.badge {
+    font-size: 0.8rem;
+    padding: 6px 12px;
+}
+</style>
+{% endblock %}
